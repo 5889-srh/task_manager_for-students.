@@ -1,0 +1,345 @@
+import 'package:flutter/material.dart';
+
+void main() {
+  runApp(MyApp());
+}
+
+class MyApp extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      debugShowCheckedModeBanner: false,
+      title: 'Student Task Manager',
+      theme: ThemeData(
+        primarySwatch: Colors.indigo,
+      ),
+      home: LoginPage(),
+    );
+  }
+}
+
+// ---------------- LOGIN PAGE ----------------
+
+class LoginPage extends StatelessWidget {
+  final TextEditingController nameController = TextEditingController();
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: Container(
+        padding: EdgeInsets.all(25),
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            colors: [Colors.indigo, Colors.blueAccent],
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+          ),
+        ),
+        child: Center(
+          child: Card(
+            elevation: 10,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(20),
+            ),
+            child: Padding(
+              padding: const EdgeInsets.all(25.0),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(Icons.school,
+                      size: 80, color: Colors.indigo),
+                  SizedBox(height: 20),
+
+                  Text(
+                    "Student Task Manager",
+                    style: TextStyle(
+                      fontSize: 24,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+
+                  SizedBox(height: 20),
+
+                  TextField(
+                    controller: nameController,
+                    decoration: InputDecoration(
+                      labelText: "Enter Your Name",
+                      border: OutlineInputBorder(),
+                    ),
+                  ),
+
+                  SizedBox(height: 20),
+
+                  ElevatedButton(
+                    onPressed: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => HomePage(
+                            username: nameController.text,
+                          ),
+                        ),
+                      );
+                    },
+                    child: Text("Login"),
+                  )
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+// ---------------- HOME PAGE ----------------
+
+class HomePage extends StatefulWidget {
+  final String username;
+
+  HomePage({required this.username});
+
+  @override
+  _HomePageState createState() => _HomePageState();
+}
+
+class _HomePageState extends State<HomePage> {
+  int currentIndex = 0;
+
+  List<String> tasks = [
+    "Complete Flutter Assignment",
+    "Prepare for Lab Exam",
+  ];
+
+  final TextEditingController taskController =
+      TextEditingController();
+
+  void addTask() {
+    if (taskController.text.isNotEmpty) {
+      setState(() {
+        tasks.add(taskController.text);
+      });
+
+      taskController.clear();
+    }
+  }
+
+  void deleteTask(int index) {
+    setState(() {
+      tasks.removeAt(index);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    List<Widget> pages = [
+      dashboardPage(),
+      addTaskPage(),
+      profilePage(),
+    ];
+
+    return Scaffold(
+      appBar: AppBar(
+        title: Text("Welcome ${widget.username}"),
+        centerTitle: true,
+      ),
+
+      body: pages[currentIndex],
+
+      bottomNavigationBar: BottomNavigationBar(
+        currentIndex: currentIndex,
+        selectedItemColor: Colors.indigo,
+        onTap: (index) {
+          setState(() {
+            currentIndex = index;
+          });
+        },
+
+        items: [
+          BottomNavigationBarItem(
+            icon: Icon(Icons.dashboard),
+            label: "Dashboard",
+          ),
+
+          BottomNavigationBarItem(
+            icon: Icon(Icons.add_task),
+            label: "Add Task",
+          ),
+
+          BottomNavigationBarItem(
+            icon: Icon(Icons.person),
+            label: "Profile",
+          ),
+        ],
+      ),
+    );
+  }
+
+  // ---------------- DASHBOARD ----------------
+
+  Widget dashboardPage() {
+    return Padding(
+      padding: const EdgeInsets.all(15.0),
+      child: Column(
+        children: [
+          Card(
+            color: Colors.indigo,
+            child: Padding(
+              padding: const EdgeInsets.all(20.0),
+              child: Row(
+                mainAxisAlignment:
+                    MainAxisAlignment.spaceBetween,
+                children: [
+                  Column(
+                    crossAxisAlignment:
+                        CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        "Total Tasks",
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontSize: 20,
+                        ),
+                      ),
+
+                      SizedBox(height: 10),
+
+                      Text(
+                        "${tasks.length}",
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontSize: 35,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ],
+                  ),
+
+                  Icon(
+                    Icons.task,
+                    color: Colors.white,
+                    size: 60,
+                  )
+                ],
+              ),
+            ),
+          ),
+
+          SizedBox(height: 20),
+
+          Expanded(
+            child: ListView.builder(
+              itemCount: tasks.length,
+              itemBuilder: (context, index) {
+                return Card(
+                  elevation: 5,
+                  child: ListTile(
+                    leading: CircleAvatar(
+                      backgroundColor: Colors.indigo,
+                      child: Text(
+                        "${index + 1}",
+                        style:
+                            TextStyle(color: Colors.white),
+                      ),
+                    ),
+
+                    title: Text(tasks[index]),
+
+                    trailing: IconButton(
+                      icon: Icon(Icons.delete,
+                          color: Colors.red),
+                      onPressed: () =>
+                          deleteTask(index),
+                    ),
+                  ),
+                );
+              },
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  // ---------------- ADD TASK PAGE ----------------
+
+  Widget addTaskPage() {
+    return Padding(
+      padding: const EdgeInsets.all(20.0),
+      child: Column(
+        children: [
+          TextField(
+            controller: taskController,
+            decoration: InputDecoration(
+              labelText: "Enter New Task",
+              border: OutlineInputBorder(),
+            ),
+          ),
+
+          SizedBox(height: 20),
+
+          ElevatedButton.icon(
+            onPressed: addTask,
+            icon: Icon(Icons.add),
+            label: Text("Add Task"),
+            style: ElevatedButton.styleFrom(
+              padding: EdgeInsets.symmetric(
+                horizontal: 30,
+                vertical: 15,
+              ),
+            ),
+          )
+        ],
+      ),
+    );
+  }
+
+  // ---------------- PROFILE PAGE ----------------
+
+  Widget profilePage() {
+    return Center(
+      child: Card(
+        elevation: 10,
+        margin: EdgeInsets.all(25),
+        child: Padding(
+          padding: const EdgeInsets.all(30.0),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              CircleAvatar(
+                radius: 50,
+                backgroundColor: Colors.indigo,
+                child: Icon(
+                  Icons.person,
+                  size: 60,
+                  color: Colors.white,
+                ),
+              ),
+
+              SizedBox(height: 20),
+
+              Text(
+                widget.username,
+                style: TextStyle(
+                  fontSize: 28,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+
+              SizedBox(height: 10),
+
+              Text(
+                "Flutter Developer",
+                style: TextStyle(
+                  fontSize: 18,
+                  color: Colors.grey,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
